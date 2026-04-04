@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive Quiz Game</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#667eea,#764ba2);
+}
+
+.quiz-container{
+background:white;
+padding:30px;
+width:500px;
+border-radius:12px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+text-align:center;
+}
+
+h2{
+margin-bottom:20px;
+}
+
+#question{
+font-size:20px;
+margin-bottom:20px;
+}
+
+.options{
+text-align:left;
+margin-bottom:20px;
+}
+
+.options label{
+display:block;
+padding:10px;
+margin:8px 0;
+background:#f2f2f2;
+border-radius:6px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.options label:hover{
+background:#e0e7ff;
+}
+
+input[type="text"]{
+width:100%;
+padding:10px;
+margin-top:10px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+padding:10px 20px;
+border:none;
+background:#667eea;
+color:white;
+border-radius:6px;
+cursor:pointer;
+font-size:16px;
+}
+
+button:hover{
+background:#4b5cd3;
+}
+
+#result{
+font-size:22px;
+font-weight:bold;
+}
+
+.progress{
+margin-bottom:15px;
+font-size:14px;
+color:#555;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+
+<h2>🧠 Interactive Quiz</h2>
+
+<div class="progress" id="progress"></div>
+
+<div id="question"></div>
+
+<div class="options" id="options"></div>
+
+<button onclick="nextQuestion()">Next</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+const quiz = [
+
+{
+type:"single",
+question:"Which language is used for web development?",
+options:["Python","HTML","C","Java"],
+answer:"HTML"
+},
+
+{
+type:"multi",
+question:"Select frontend technologies:",
+options:["HTML","CSS","Java","JavaScript"],
+answer:["HTML","CSS","JavaScript"]
+},
+
+{
+type:"fill",
+question:"JavaScript is mainly used for ______ of websites.",
+answer:"interactivity"
+}
+
+];
+
+let current = 0;
+let score = 0;
+
+function loadQuestion(){
+
+let q = quiz[current];
+
+document.getElementById("progress").innerText =
+"Question "+(current+1)+" / "+quiz.length;
+
+document.getElementById("question").innerText = q.question;
+
+let optionsHTML="";
+
+if(q.type==="single"){
+
+q.options.forEach(opt=>{
+optionsHTML +=
+`<label>
+<input type="radio" name="option" value="${opt}">
+${opt}
+</label>`;
+});
+
+}
+
+else if(q.type==="multi"){
+
+q.options.forEach(opt=>{
+optionsHTML +=
+`<label>
+<input type="checkbox" value="${opt}">
+${opt}
+</label>`;
+});
+
+}
+
+else if(q.type==="fill"){
+
+optionsHTML = `<input type="text" id="fillAnswer" placeholder="Type your answer">`;
+
+}
+
+document.getElementById("options").innerHTML = optionsHTML;
+
+}
+
+function nextQuestion(){
+
+let q = quiz[current];
+
+if(q.type==="single"){
+
+let selected =
+document.querySelector('input[name="option"]:checked');
+
+if(selected && selected.value===q.answer)
+score++;
+
+}
+
+else if(q.type==="multi"){
+
+let checked =
+document.querySelectorAll('input[type="checkbox"]:checked');
+
+let values = [...checked].map(c=>c.value);
+
+if(JSON.stringify(values.sort()) ===
+JSON.stringify(q.answer.sort()))
+score++;
+
+}
+
+else if(q.type==="fill"){
+
+let ans =
+document.getElementById("fillAnswer").value
+.toLowerCase();
+
+if(ans === q.answer)
+score++;
+
+}
+
+current++;
+
+if(current < quiz.length){
+
+loadQuestion();
+
+}else{
+
+showResult();
+
+}
+
+}
+
+function showResult(){
+
+document.getElementById("question").style.display="none";
+document.getElementById("options").style.display="none";
+document.querySelector("button").style.display="none";
+document.getElementById("progress").style.display="none";
+
+document.getElementById("result").innerText =
+"🎉 Your Score: "+score+" / "+quiz.length;
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
